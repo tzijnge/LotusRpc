@@ -5,6 +5,7 @@
 #include <cstddef>
 
 #include <etl/optional.h>
+#include <etl/expected.h>
 #include <etl/span.h>
 #include <etl/string_view.h>
 
@@ -20,4 +21,7 @@ namespace lrpc
 
     template <typename T>
     using optional = etl::optional<T>;
+
+    template <typename T, typename E>
+    using expected = etl::expected<T, E>;
 }

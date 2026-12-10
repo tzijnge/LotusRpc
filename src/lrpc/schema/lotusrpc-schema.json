@@ -122,6 +122,35 @@
               "const": "?"
             }
           ]
+        },
+        "unexpected_type": {
+          "oneOf": [
+            {
+              "enum": [
+                "uint8_t",
+                "int8_t",
+                "uint16_t",
+                "int16_t",
+                "uint32_t",
+                "int32_t",
+                "uint64_t",
+                "int64_t",
+                "float",
+                "double",
+                "bool",
+                "string",
+                "bytearray"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^string_(0*[1-9][0-9]*)$"
+            },
+            {
+              "type": "string",
+              "pattern": "^@[a-zA-Z_][a-zA-Z0-9_]*$"
+            }
+          ]
         }
       }
     },

@@ -74,6 +74,16 @@ class LrpcDecoder:
 
         return None
 
+    def _decode_expected(self, var: LrpcVar) -> LrpcResponseType | None:
+            has_value = self._unpack("?")
+            ret = {}
+            if has_value is True:
+                ret['value'] = self.lrpc_decode(var.contained())
+            else:
+                ret['unexpected'] = self.lrpc_decode(var.contained_unexpected())
+            ret["has_value"] = has_value
+            return ret
+
     def _decode_struct(self, var: LrpcVar) -> LrpcResponseType:
         decoded = {}
         s = self.lrpc_def.struct(var.base_type())
@@ -126,6 +136,9 @@ class LrpcDecoder:
 
         if var.is_optional():
             return self._decode_optional(var)
+
+        if var.is_expected():
+            return self._decode_expected(var)
 
         if var.base_type_is_bytearray():
             return self._decode_bytearray()

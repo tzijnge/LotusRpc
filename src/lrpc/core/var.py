@@ -54,16 +54,11 @@ class LrpcVar:
 
         unexpected_type = raw.get("unexpected_type")
         if unexpected_type is not None:
-            self._unexpected_type = dict(
-                type = unexpected_type.replace("struct@", "").replace("enum@", "").strip("@"),
-                type_is_struct = unexpected_type.startswith("struct@"),
-                type_is_enum = unexpected_type.startswith("enum@"),
-                type_is_custom = "@" in unexpected_type,
-            )
+            self._unexpected_var = LrpcVar({"name": "", "type": unexpected_type})
         else:
-            self._unexpected_type = None
+            self._unexpected_var = None
 
-        if self._unexpected_type and self._is_optional:
+        if self._unexpected_var and self._is_optional:
             raise ValueError("A variable cannot be both expected and optional.")
 
     def name(self) -> str:
@@ -82,14 +77,9 @@ class LrpcVar:
         return self.base_type()
 
     def _resolved_unexpected_type(self) -> str:
-        ut = self._unexpected_type
-        if ut is None:
+        if self._unexpected_var is None:
             raise ValueError("No unexpected type defined.")
-        if ut["type_is_struct"]:
-            return LrpcVar.ETL_STRING_VIEW
-        if ut["type"] == "bytearray":
-            return LrpcVar.LRPC_BYTEARRAY
-        return str(ut["type"])
+        return self._unexpected_var._resolved_base_type()
 
     def field_type(self) -> str:
         t = self._resolved_base_type()
@@ -202,7 +192,7 @@ class LrpcVar:
         return self._is_optional
 
     def is_expected(self) -> bool:
-        return self._unexpected_type is not None
+        return self._unexpected_var is not None
 
     def is_array(self) -> bool:
         return self._count > 1
@@ -262,18 +252,15 @@ class LrpcVar:
         contained_item = deepcopy(self)
         # pylint: disable=protected-access, unused-private-member
         contained_item._is_optional = False  # noqa: SLF001
-        contained_item._unexpected_type = None  # noqa: SLF001
+        contained_item._unexpected_var = None  # noqa: SLF001
 
         contained_item._count = 1  # noqa: SLF001
         return contained_item
 
     def contained_unexpected(self) -> "LrpcVar":
         """Return the unexpected type as a new LrpcVar."""
-        if self._unexpected_type is None:
+        if self._unexpected_var is None:
             raise ValueError("This LrpcVar does not have unexpected type")
 
-        contained_item = LrpcVar(LrpcVarDict(
-            name=self.name(),
-            type=self._resolved_unexpected_type(),
-        ))
+        contained_item = deepcopy(self._unexpected_var)
         return contained_item

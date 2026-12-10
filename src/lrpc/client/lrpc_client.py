@@ -9,6 +9,7 @@ from typing import cast
 from lrpc.core import LrpcFun, LrpcService, LrpcStream, LrpcVar
 from lrpc.core.definition import LrpcDef
 from lrpc.core.meta import MetaVersionResponseDict, MetaVersionResponseValidator
+from lrpc.errors import LrpcUnexpectedValueError
 from lrpc.types import LrpcType
 from lrpc.types.lrpc_type import LrpcResponseType
 from lrpc.utils import load_lrpc_def
@@ -110,6 +111,17 @@ class LrpcClient:
     ) -> LrpcResponse:
         is_expected = False
         is_error = self._is_error_response(service, function_or_stream)
+
+        # This part is handling lrpc::expected type, not that the message wasn't expected
+        # for unexpected value, raise an LrpcUnexpectedValueError
+        for var in function_or_stream.returns():
+            if var.is_expected():
+                var_data = payload[var.name()]
+                if not isinstance(var_data, dict):
+                    raise AssertionError(f"Expected var '{var.name()}' is not a dict but a {type(var_data).__name__}")
+                if var_data['has_value'] is False:
+                    raise LrpcUnexpectedValueError('Unexpected value', var_data['unexpected'])
+                payload[var.name()] = var_data['value']  # replace with actual value
 
         if is_error:
             self._log.warning(

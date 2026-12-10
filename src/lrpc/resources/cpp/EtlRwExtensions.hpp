@@ -33,6 +33,16 @@ namespace lrpc
     };
 
     template <typename T>
+    struct is_expected : public std::false_type
+    {
+    };
+
+    template <typename T, typename E>
+    struct is_expected<lrpc::expected<T, E>> : public std::true_type
+    {
+    };
+
+    template <typename T>
     struct is_string_n : public std::false_type
     {
     };
@@ -91,6 +101,19 @@ namespace lrpc
     struct optional_pr_type<lrpc::optional<tags::bytearray_auto>>
     {
         using type = lrpc::optional<bytearray>;
+    };
+
+    // expected type
+    template <typename T>
+    struct expected_type
+    {
+    };
+
+    template <typename T, typename E>
+    struct expected_type<lrpc::expected<T, E>>
+    {
+        using value_type = T;
+        using error_type = E;
     };
 
     template <typename T>
@@ -370,8 +393,9 @@ namespace lrpc
     template <typename T,
               typename std::enable_if_t<
                   (!std::is_arithmetic<T>::value) && (!std::is_enum<T>::value) && (!is_optional<T>::value) &&
-                      (!is_array_n<T>::value) && (!std::is_same<T, tags::string_auto>::value) &&
-                      (!std::is_same<T, tags::string_n>::value) && (!std::is_same<T, tags::bytearray_auto>::value),
+                    (!is_array_n<T>::value) && (!std::is_same<T, tags::string_auto>::value) &&
+                    (!std::is_same<T, tags::string_n>::value) && (!std::is_same<T, tags::bytearray_auto>::value)
+                    && !is_expected<T>::value,
                   bool> = true>
     void write_unchecked(etl::byte_stream_writer& writer, const T& value) = delete;
 
@@ -461,6 +485,22 @@ namespace lrpc
         if (value.has_value())
         {
             lrpc::write_unchecked<tags::string_n>(writer, value.value(), definitionStringSize);
+        }
+    }
+
+
+    // expected
+    template <typename EXP, typename std::enable_if_t<is_expected<EXP>::value, bool> = true>
+    void write_unchecked(etl::byte_stream_writer& writer, const EXP& value)
+    {
+        using T = typename expected_type<EXP>::value_type;
+        using E = typename expected_type<EXP>::error_type;
+
+        writer.write_unchecked<bool>(value.has_value());
+        if (value.has_value()) {
+            lrpc::write_unchecked<T>(writer, value.value());
+        } else {
+            lrpc::write_unchecked<E>(writer, value.error());
         }
     }
 

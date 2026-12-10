@@ -23,6 +23,7 @@ class LrpcVarDict(TypedDict):
     name: str
     type: str
     count: NotRequired[int | Literal["?"]]
+    unexpected_type: NotRequired[str]
 
 
 # pylint: disable=invalid-name
@@ -51,6 +52,20 @@ class LrpcVar:
             self._is_optional = True
             self._count = 1
 
+        unexpected_type = raw.get("unexpected_type")
+        if unexpected_type is not None:
+            self._unexpected_type = dict(
+                type = unexpected_type.replace("struct@", "").replace("enum@", "").strip("@"),
+                type_is_struct = unexpected_type.startswith("struct@"),
+                type_is_enum = unexpected_type.startswith("enum@"),
+                type_is_custom = "@" in unexpected_type,
+            )
+        else:
+            self._unexpected_type = None
+
+        if self._unexpected_type and self._is_optional:
+            raise ValueError("A variable cannot be both expected and optional.")
+
     def name(self) -> str:
         return self._name
 
@@ -65,6 +80,16 @@ class LrpcVar:
             return LrpcVar.LRPC_BYTEARRAY
 
         return self.base_type()
+
+    def _resolved_unexpected_type(self) -> str:
+        ut = self._unexpected_type
+        if ut is None:
+            raise ValueError("No unexpected type defined.")
+        if ut["type_is_struct"]:
+            return LrpcVar.ETL_STRING_VIEW
+        if ut["type"] == "bytearray":
+            return LrpcVar.LRPC_BYTEARRAY
+        return str(ut["type"])
 
     def field_type(self) -> str:
         t = self._resolved_base_type()
@@ -83,6 +108,10 @@ class LrpcVar:
         if self.is_optional():
             return f"lrpc::optional<{t}>"
 
+        if self.is_expected():
+            ut = self._resolved_unexpected_type()
+            return f"lrpc::expected<{t}, {ut}>"
+
         if self.is_array():
             return f"lrpc::span<const {t}>"
 
@@ -96,6 +125,10 @@ class LrpcVar:
 
         if self.is_array():
             return f"lrpc::span<const {t}>"
+
+        if self.is_expected():
+            ut = self._resolved_unexpected_type()
+            return f"lrpc::expected<{t}, {ut}>"
 
         if self.base_type_is_struct():
             return f"const {t}&"
@@ -117,6 +150,10 @@ class LrpcVar:
 
         if self.is_optional():
             return f"lrpc::optional<{t}>"
+
+        if self.is_expected():
+            ut = self._resolved_unexpected_type()
+            return f"lrpc::expected<{t}, {ut}>"
 
         return t
 
@@ -164,6 +201,9 @@ class LrpcVar:
     def is_optional(self) -> bool:
         return self._is_optional
 
+    def is_expected(self) -> bool:
+        return self._unexpected_type is not None
+
     def is_array(self) -> bool:
         return self._count > 1
 
@@ -203,6 +243,8 @@ class LrpcVar:
             raise TypeError(message.format("struct"))
         if self.is_optional():
             raise TypeError(message.format("optional"))
+        if self.is_expected():
+            raise TypeError(message.format("expected"))
         if self.base_type_is_string():
             raise TypeError(message.format("string"))
         if self.base_type_is_bytearray():
@@ -216,8 +258,22 @@ class LrpcVar:
         return PACK_TYPES[self.base_type()]
 
     def contained(self) -> "LrpcVar":
+        """Remove optional, expected and array modifiers from the LrpcVar"""
         contained_item = deepcopy(self)
         # pylint: disable=protected-access, unused-private-member
         contained_item._is_optional = False  # noqa: SLF001
+        contained_item._unexpected_type = None  # noqa: SLF001
+
         contained_item._count = 1  # noqa: SLF001
+        return contained_item
+
+    def contained_unexpected(self) -> "LrpcVar":
+        """Return the unexpected type as a new LrpcVar."""
+        if self._unexpected_type is None:
+            raise ValueError("This LrpcVar does not have unexpected type")
+
+        contained_item = LrpcVar(LrpcVarDict(
+            name=self.name(),
+            type=self._resolved_unexpected_type(),
+        ))
         return contained_item

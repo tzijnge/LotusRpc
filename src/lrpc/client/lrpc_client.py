@@ -120,7 +120,7 @@ class LrpcClient:
                 if not isinstance(var_data, dict):
                     raise AssertionError(f"Expected var '{var.name()}' is not a dict but a {type(var_data).__name__}")
                 if var_data['has_value'] is False:
-                    raise LrpcUnexpectedValueError('Unexpected value', var_data['unexpected'])
+                    raise LrpcUnexpectedValueError(var_data['unexpected'])
                 payload[var.name()] = var_data['value']  # replace with actual value
 
         if is_error:

@@ -63,8 +63,6 @@ if(ENABLE_CLANG_TIDY)
   message(STATUS "clang-tidy enabled: ${CLANG_TIDY_EXE}")
 endif()
 
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
-
 add_library(UnitTests_core INTERFACE)
 
 target_include_directories(UnitTests_core INTERFACE
@@ -83,23 +81,20 @@ target_link_libraries(
     etl::etl
 )
 
-set(LRPC_IS_BUILT ${CMAKE_BINARY_DIR}/lrpc_is_built)
-file(GLOB_RECURSE LRPC_PY_SRC_FILES
-  ${CMAKE_SOURCE_DIR}/src/lrpc/*.py
-  ${CMAKE_SOURCE_DIR}/**/lotusrpc-schema.json
-  ${CMAKE_SOURCE_DIR}/**/meta.lrpc.yaml
-)
+find_program(UV_EXE uv REQUIRED)
+set(LRPCG ${UV_EXE} run --project ${CMAKE_SOURCE_DIR} lrpcg)
 
-add_custom_command(OUTPUT ${LRPC_IS_BUILT}
-                  COMMAND ${Python3_EXECUTABLE} -m pip install --force-reinstall ${CMAKE_SOURCE_DIR}
-                  COMMAND ${CMAKE_COMMAND} -E touch ${LRPC_IS_BUILT}
-                  COMMENT "Build LRPC Python package"
-                  DEPENDS ${LRPC_PY_SRC_FILES})
+file(GLOB_RECURSE LRPC_PY_SRC_FILES CONFIGURE_DEPENDS
+  ${CMAKE_SOURCE_DIR}/src/lrpc/*.py
+  ${CMAKE_SOURCE_DIR}/src/lrpc/*.json
+  ${CMAKE_SOURCE_DIR}/src/lrpc/*.yaml
+  ${CMAKE_SOURCE_DIR}/src/lrpc/*.hpp
+)
 
 add_custom_command(OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/generated/core/lrpccore/EtlRwExtensions.hpp
                   COMMENT "Generate LRPC server core"
-                  DEPENDS ${LRPC_IS_BUILT}
-                  COMMAND ${Python3_EXECUTABLE} -m lrpc.tools.lrpcg.lrpcg cppcore -o ${CMAKE_CURRENT_SOURCE_DIR}/generated/core -b uint8_t)
+                  DEPENDS ${LRPC_PY_SRC_FILES}
+                  COMMAND ${LRPCG} cppcore -o ${CMAKE_CURRENT_SOURCE_DIR}/generated/core -b uint8_t)
 
 
 function(generate_lrpc server_name)
@@ -128,9 +123,9 @@ function(generate_lrpc server_name)
 
   add_custom_command(OUTPUT ${LRPC_SERVER_HEADER}
                   COMMENT "Generate Test${server_name} LRPC files"
-                  DEPENDS ${LRPC_DEF} ${OVERLAY_DEPENDS} ${LRPC_IS_BUILT}
-                  COMMAND ${Python3_EXECUTABLE} -m lrpc.tools.lrpcg.lrpcg cpp -d ${LRPC_DEF} ${OVERLAY_OPTION} ${CORE_OPTION} -o ${LRPC_OUT_DIR} -w
-                  COMMAND ${Python3_EXECUTABLE} -m lrpc.tools.lrpcg.lrpcg puml -d ${LRPC_DEF} -o ${LRPC_OUT_DIR} -w)
+                  DEPENDS ${LRPC_DEF} ${OVERLAY_DEPENDS} ${LRPC_PY_SRC_FILES}
+                  COMMAND ${LRPCG} cpp -d ${LRPC_DEF} ${OVERLAY_OPTION} ${CORE_OPTION} -o ${LRPC_OUT_DIR} -w
+                  COMMAND ${LRPCG} puml -d ${LRPC_DEF} -o ${LRPC_OUT_DIR} -w)
 
 endfunction()
 

@@ -9,6 +9,7 @@ on:
 
 env:
   BUILD_TYPE: Debug
+  UV_NO_SYNC: "1" #
 
 permissions: {}
 
@@ -35,19 +36,17 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv with Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
+          enable-cache: true
 
-      - name: Install Python requirements
-        run: pip install -r requirements/dev.txt
-
-      - name: Install LRPC Python package
-        run: pip install .
+      - name: Install LRPC Python package and dev tools
+        run: uv sync --locked --all-extras
 
       - name: Python unit tests
-        run: pytest -v
+        run: uv run --no-sync pytest -v
 
   cpp_unit_tests:
     name: C++ unit tests (${{ matrix.config.c_compiler }}, C++${{ matrix.cxx_standard }})
@@ -72,13 +71,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.14"
+          enable-cache: true
 
       - name: Install LRPC Python package
-        run: pip install .
+        run: uv sync --locked --no-dev
 
       - name: Set up MSVC developer environment
         if: matrix.config.c_compiler == 'cl'
@@ -120,9 +119,10 @@ jobs:
       pull-requests: write # for EnricoMi/publish-unit-test-result-action
 
     steps:
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.14"
+          enable-cache: true
 
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -174,16 +174,15 @@ jobs:
           IWYU_INSTALL: ${{ github.workspace }}/iwyu-install
         run: echo "$IWYU_INSTALL/bin" >> "$GITHUB_PATH"
 
-      - name: Install Python requirements
-        run: pip install -r requirements/dev.txt
+      - name: Install LRPC Python package and dev tools
 
-      - name: Install LRPC Python package
-        # -e to make sure all analysis is done on source files and not on files in site-packages
-        run: pip install -e .
+        run: |
+          uv sync --locked --all-extras
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Install ARM GCC
         working-directory: scripts
-        run: python install_arm_gcc.py --destination "$RUNNER_TEMP/lrpc-tools/arm-gcc"
+        run: uv run --no-sync python install_arm_gcc.py --destination "$RUNNER_TEMP/lrpc-tools/arm-gcc"
 
       - name: Build examples
         run: |

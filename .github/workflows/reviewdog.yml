@@ -44,10 +44,16 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
       - name: Install requirements
+        # The linter actions below run mypy/pylint/ruff from PATH,
+        # so put the project virtual environment on it
         run: |
-          pip install -r requirements/dev.txt
-          pip install -r requirements/package.txt
+          uv sync --locked --all-extras
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
       - name: Ruff
         uses: benny123tw/action-ruff@226d241bdf7205e6e048f1407d21bd69a64b7298
         with:

@@ -57,8 +57,9 @@ CI runs the following checks on every pull request. Run them locally before push
 | Lint | `uv run pylint src` |
 | YAML lint | `uv run yamllint $(git ls-files '*.yml' '*.yaml')` |
 | C++ formatting | `clang-format` (see `.clang-format`) |
+| Spelling in documentation | `npx cspell` (needs Node.js) |
 
-Tool configuration is in [pyproject.toml](pyproject.toml). Python files are formatted with `uv run ruff format`.
+Tool configuration is in [pyproject.toml](pyproject.toml). Python files are formatted with `uv run ruff format`. Words that are correct but unknown to the spell checker are added to `words` in `cspell.json`. Inline code and code blocks are not spell checked.
 
 ## C++ unit tests
 

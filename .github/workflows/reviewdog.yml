@@ -112,6 +112,11 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
           fail_on_error: true
+      - name: cspell
+        uses: streetsidesoftware/cspell-action@8b9cb07fd664a567beafb195df6be8dd0e0aa510 # v10.0.0
+        with:
+          config: cspell.json
+          use_cspell_files: true
       - name: languagetool
         uses: reviewdog/action-languagetool@afd06e9b0f782c9562c92efffb66a49c09b2b4f4 # v1.23.0
         with:
@@ -120,5 +125,6 @@ jobs:
           level: info
           language: en-US
           patterns: "README.md DEVELOPMENT.md CHANGES.md docs/**/*.md docs/**/*.txt changes/**/*.md changes/**/*.txt"
-          disabled_rules: ""
+          # Spelling is checked by cspell, which can skip code and has a word list
+          disabled_rules: "MORFOLOGIK_RULE_EN_US"
           disabled_categories: ""

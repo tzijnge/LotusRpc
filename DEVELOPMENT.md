@@ -5,7 +5,7 @@ For using LotusRPC see the [documentation](https://tzijnge.github.io/LotusRpc/).
 
 ## Prerequisites
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) to manage Python and the virtual environment. A global Python installation is not needed
+- [`uv`](https://docs.astral.sh/uv/getting-started/installation/) to manage Python and the virtual environment. A global Python installation is not needed
 - Git
 - For the C++ tests: CMake, Ninja and a C++11 (or newer) compiler
 
@@ -17,8 +17,8 @@ cd LotusRpc
 uv sync --all-extras
 ```
 
-It picks a Python that satisfies `requires-python` in `pyproject.toml`: an installed uv-managed one first, otherwise one found on the system, and it downloads one if there is none. It then creates a virtual environment in `.venv`.
-It installs LotusRPC in editable mode, so changes to `src/lrpc` take effect immediately, together with the pinned runtime dependencies, the optional extras (`--all-extras`, needed for type checking of the serial transport) and the `dev` dependency group (pytest, mypy, ruff, pylint, towncrier, ...).
+It picks a Python that satisfies `requires-python` in `pyproject.toml`: a Python that is already managed by `uv` first, otherwise one found on the system, and it downloads one if there is none. It then creates a virtual environment in `.venv`.
+It installs LotusRPC in editable mode, so changes to `src/lrpc` take effect immediately, together with the pinned runtime dependencies, the optional extras (`--all-extras`, needed for type checking of the serial transport) and the `dev` dependency group (`pytest`, `mypy`, `ruff`, `pylint`, `towncrier`, ...).
 Versions are locked in `uv.lock`.
 
 Run tools with `uv run`, which does not require the environment to be activated:
@@ -32,7 +32,7 @@ Python 3.10 is the oldest supported version. To test with another version use `u
 
 ### Visual Studio Code
 
-Select the interpreter in `.venv` (`Python: Select Interpreter`). The Ruff, mypy and pylint extensions should use the tools installed in that environment, so that they match the versions used in CI. In `settings.json`:
+Select the interpreter in `.venv` (`Python: Select Interpreter`). The extensions for `ruff`, `mypy` and `pylint` should use the tools installed in that environment, so that they match the versions used in CI. In `settings.json`:
 
 ```json
 {
@@ -62,7 +62,7 @@ Tool configuration is in [pyproject.toml](pyproject.toml). Python files are form
 
 ## C++ unit tests
 
-The C++ tests generate code from the definitions in `tests/testdata` with `lrpcg`, so they need the Python environment above. CMake calls `uv run lrpcg`, which means `uv` must be on the `PATH`. Googletest and ETL are downloaded by CMake.
+The C++ tests generate code from the definitions in `tests/testdata` with `lrpcg`, so they need the Python environment above. CMake calls `uv run lrpcg`, which means `uv` must be on the `PATH`. `googletest` and `etl` are downloaded by CMake.
 
 ```sh
 cmake -B cmake_build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=17
@@ -72,7 +72,7 @@ ctest --test-dir cmake_build --output-on-failure
 
 Generated code is rebuilt when the generator sources, schema, meta definition or C++ resources in `src/lrpc` change.
 Address sanitizer and undefined behavior sanitizer are enabled by default. Turn them off with `-DENABLE_ASAN=OFF` and `-DENABLE_UBSAN=OFF`.
-Use `-DENABLE_CLANG_TIDY=ON` to run clang-tidy during the build.
+Use `-DENABLE_CLANG_TIDY=ON` to run `clang-tidy` during the build.
 
 ## Changing dependencies
 
@@ -83,7 +83,7 @@ uv lock
 uv sync --all-extras
 ```
 
-Commit `uv.lock` together with `pyproject.toml`. CI uses `uv sync --locked`, which fails if the lock file is out of date. Dependabot proposes updates monthly.
+Commit `uv.lock` together with `pyproject.toml`. CI uses `uv sync --locked`, which fails if the lock file is out of date. Dependency updates are proposed automatically every month (see `.github/dependabot.yml`).
 
 ## Submitting a change
 

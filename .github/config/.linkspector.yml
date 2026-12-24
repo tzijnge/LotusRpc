@@ -4,6 +4,8 @@ dirs:
 files:
     - README.md
     - CHANGES.md
+    - DEVELOPMENT.md
+    - releasing.md
 ignorePatterns:
     # Apparently cppreference block link checking tools
     - pattern: "^https://en.cppreference.com"

@@ -17,7 +17,7 @@ cd LotusRpc
 uv sync --all-extras
 ```
 
-This downloads the Python version in [.python-version](.python-version) if necessary and creates a virtual environment in `.venv`.
+It picks a Python that satisfies `requires-python` in `pyproject.toml`: an installed uv-managed one first, otherwise one found on the system, and it downloads one if there is none. It then creates a virtual environment in `.venv`.
 It installs LotusRPC in editable mode, so changes to `src/lrpc` take effect immediately, together with the pinned runtime dependencies, the optional extras (`--all-extras`, needed for type checking of the serial transport) and the `dev` dependency group (pytest, mypy, ruff, pylint, towncrier, ...).
 Versions are locked in `uv.lock`.
 

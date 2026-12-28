@@ -45,6 +45,25 @@ dynamic = ["version"]
 [project.optional-dependencies]
 transport_serial = ["pyserial==3.5"]
 
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "mypy==2.4.0",
+    "ruff==0.17.1",
+    "pylint==4.1.3",
+    "types-click-log==0.4.0.20250413",
+    "types-jsonschema==4.26.0.20260109",
+    "types-pyyaml==6.0.12.20241230",
+    "types-pyserial==3.5.0.20250304",
+    "types-setuptools==84.2.0.20261104",
+    "typing_extensions==4.16.0",
+    "coverage==7.16.1",
+    "types-colorama==0.4.15",
+    "yamllint==1.38.0",
+    "towncrier==26.9.0",
+]
+
 [project.urls]
 homepage = "https://github.com/tzijnge/LotusRpc"
 "Bug Tracker" = "https://github.com/tzijnge/LotusRpc/issues"

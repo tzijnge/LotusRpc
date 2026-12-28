@@ -9,6 +9,9 @@ on:
   schedule:
     - cron: "23 4 * * 3"
 
+env:
+  UV_NO_SYNC: "1"
+
 permissions: {}
 
 concurrency:
@@ -48,15 +51,13 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
 
-      - name: Set up Python
+      - name: Set up uv
         if: matrix.language == 'c-cpp'
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Install LRPC Python package
         if: matrix.language == 'c-cpp'
-        run: pip install .
+        run: uv sync --locked --no-dev
 
       - name: Configure
         if: matrix.language == 'c-cpp'

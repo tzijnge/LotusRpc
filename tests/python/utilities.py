@@ -16,6 +16,7 @@ def number_out_of_range_pattern(low: int, high: int) -> str:
     if low == 0 and high == 65535:
         variants += [
             re.escape("0 <= number <= (32767 *2 +1)"),
+            re.escape("0 <= number <= (32767 * 2 + 1)"),
             "0 <= number <= 0xffff",
             re.escape("0 <= number <= (0x7fff * 2 + 1)"),
         ]

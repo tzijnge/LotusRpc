@@ -1,0 +1,48 @@
+{
+    "version": "0.2",
+    "language": "en-US",
+    "files": [
+        "README.md",
+        "CHANGES.md",
+        "DEVELOPMENT.md",
+        "releasing.md",
+        "docs/**/*.md",
+        "docs/**/*.txt",
+        "changes/**/*.md",
+        "changes/**/*.txt"
+    ],
+    "ignoreRegExpList": [
+        "/```[\\s\\S]*?```/g",
+        "/`[^`\\n]+`/g"
+    ],
+    "words": [
+        "analyse",
+        "baudrate",
+        "bugprone",
+        "bytearray",
+        "bytearrays",
+        "clangd",
+        "codegen",
+        "cppcoreguidelines",
+        "dataclass",
+        "DENABLE",
+        "lotusrpc",
+        "LRPC",
+        "lrpcc",
+        "lrpccore",
+        "lrpcg",
+        "memoryview",
+        "MSVC",
+        "mypy",
+        "nodiscard",
+        "Nucleo",
+        "pylint",
+        "pyproject",
+        "pyserial",
+        "Reviewdog",
+        "RTTI",
+        "towncrier",
+        "tzijnge",
+        "UART"
+    ]
+}

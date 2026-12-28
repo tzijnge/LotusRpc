@@ -9,7 +9,7 @@ on:
 
 env:
   BUILD_TYPE: Debug
-  UV_NO_SYNC: "1" #
+  UV_NO_SYNC: "1"
 
 permissions: {}
 

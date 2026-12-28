@@ -17,8 +17,8 @@ cd LotusRpc
 uv sync --all-extras
 ```
 
-It picks a Python that satisfies `requires-python` in `pyproject.toml`: a Python that is already managed by `uv` first, otherwise one found on the system, and it downloads one if there is none. It then creates a virtual environment in `.venv`.
-It installs LotusRPC in editable mode, so changes to `src/lrpc` take effect immediately, together with the pinned runtime dependencies, the optional extras (`--all-extras`, needed for type checking of the serial transport) and the `dev` dependency group (`pytest`, `mypy`, `ruff`, `pylint`, `towncrier`, ...).
+The Python version has to satisfy `requires-python` in `pyproject.toml`. A Python that is already managed by `uv` is used first, otherwise one found on the system, and one is downloaded if there is none. The virtual environment is created in `.venv`.
+LotusRPC is installed in editable mode, so changes to `src/lrpc` take effect immediately. The pinned runtime dependencies, the optional extras (`--all-extras`, needed for type checking of the serial transport) and the `dev` dependency group (`pytest`, `mypy`, `ruff`, `pylint`, `towncrier`, ...) are installed with it.
 Versions are locked in `uv.lock`.
 
 Run tools with `uv run`, which does not require the environment to be activated:
@@ -59,7 +59,7 @@ CI runs the following checks on every pull request. Run them locally before push
 | C++ formatting | `clang-format` (see `.clang-format`) |
 | Spelling in documentation | `npx cspell` (needs Node.js) |
 
-Tool configuration is in [pyproject.toml](pyproject.toml). Python files are formatted with `uv run ruff format`. Words that are correct but unknown to the spell checker are added to `words` in `cspell.json`. Inline code and code blocks are not spell checked.
+Tool configuration is in [pyproject.toml](pyproject.toml). Python files are formatted with `uv run ruff format`. Words that the spell checker does not know are added to `words` in `cspell.json`. Inline code and code blocks are not spell checked.
 
 ## C++ unit tests
 
@@ -84,7 +84,7 @@ uv lock
 uv sync --all-extras
 ```
 
-Commit `uv.lock` together with `pyproject.toml`. CI uses `uv sync --locked`, which fails if the lock file is out of date. Dependency updates are proposed automatically every month (see `.github/dependabot.yml`).
+Commit `uv.lock` together with `pyproject.toml`. CI uses `uv sync --locked`, which fails if the lock file is out of date. Dependency updates are proposed automatically every month.
 
 ## Submitting a change
 

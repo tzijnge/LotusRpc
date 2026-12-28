@@ -107,7 +107,7 @@ jobs:
           exclude: cmake_build
           clang_format_version: 22
       - name: github-actions-lint
-        uses: ne-sachirou/lint-gha-reviewdog@21e9e3be880468f3fceff09b97e02094eb000a43 # v0.0.6
+        uses: ne-sachirou/lint-gha-reviewdog@fbfa277f2be87259aa746b91ad4afccc988d534e # v0.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review

@@ -1,5 +1,6 @@
-from lrpc.codegen.common import rw_read_params, shim_param_name
+from lrpc.codegen.common import rw_read_params
 from lrpc.codegen.cppfile import CppFile
+from lrpc.codegen.utils import shim_param_name
 from lrpc.core import LrpcStream, LrpcVar
 
 

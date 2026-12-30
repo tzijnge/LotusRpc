@@ -1,6 +1,8 @@
+// IWYU pragma: no_include <variant>
 // IWYU pragma: no_include "MetaError.hpp"
 #include <cstdint> // IWYU pragma: keep
-#include <tuple>
+#include <string>
+#include <tuple> // IWYU pragma: keep
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -14,12 +16,10 @@ using ::testing::Return;
 class MockServer6Srv0 : public srv6::srv0_shim
 {
 public:
-    using Tuple = std::tuple<uint8_t, uint8_t>;
-
     MOCK_METHOD(uint8_t, state, (), (override));
     MOCK_METHOD(void, button, (uint8_t), (override));
     MOCK_METHOD(void, values, (lrpc::span<const uint8_t>), (override));
-    MOCK_METHOD(Tuple, a_b, (), (override));
+    MOCK_METHOD((std::tuple<uint8_t, uint8_t>), a_b, (), (override));
     MOCK_METHOD(uint8_t, members, (uint8_t, uint8_t), (override));
     MOCK_METHOD(void, sample, (uint8_t), (override));
 };
@@ -46,7 +46,7 @@ TEST_F(TestServer6, arrayParamWithSameNameAsFunction)
 
 TEST_F(TestServer6, compositeReturnWithSameNameAsFunction)
 {
-    EXPECT_CALL(service, a_b()).WillOnce(Return(MockServer6Srv0::Tuple(0x11, 0x22)));
+    EXPECT_CALL(service, a_b()).WillOnce(Return(std::tuple<uint8_t, uint8_t>{uint8_t{0x11}, uint8_t{0x22}}));
     EXPECT_EQ("0400031122", receive("020003"));
 }
 

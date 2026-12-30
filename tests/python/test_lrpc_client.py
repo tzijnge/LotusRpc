@@ -6,6 +6,7 @@ from importlib.metadata import version
 import pytest
 
 from lrpc.client import LrpcClient
+from lrpc.utils import load_lrpc_def
 from tests.embedded_definition import embedded_definition_for_testing
 
 from .utilities import load_test_definition
@@ -107,6 +108,27 @@ class TestLrpcClient:
     def test_encode_stream_client_finite(self) -> None:
         encoded = self.client().encode("srv2", "client_finite", p0=0xAB, p1=0xCDEF, final=True)
         assert encoded == b"\x06\x02\x01\xab\xef\xcd\x01"
+
+    def test_encode_function_params_in_definition_order(self) -> None:
+        test_def = load_lrpc_def(
+            """name: test
+services:
+  - name: srv
+    functions:
+      - name: subtract
+        params:
+          - { name: a, type: uint8_t }
+          - { name: b, type: uint8_t }
+""",
+        )
+        client = LrpcClient(test_def, FakeTransport(b""))
+
+        assert client.encode("srv", "subtract", a=5, b=3) == b"\x04\x00\x00\x05\x03"
+        assert client.encode("srv", "subtract", b=3, a=5) == b"\x04\x00\x00\x05\x03"
+
+    def test_encode_stream_params_in_definition_order(self) -> None:
+        expected = self.client().encode("srv2", "client_finite", p0=0xAB, p1=0xCDEF, final=True)
+        assert self.client().encode("srv2", "client_finite", final=True, p1=0xCDEF, p0=0xAB) == expected
 
     def test_encode_stream_server_infinite_start(self) -> None:
         encoded = self.client().encode("srv2", "server_infinite", start=True)

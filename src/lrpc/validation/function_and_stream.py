@@ -72,7 +72,7 @@ class FunctionAndStreamNameValidator(LrpcValidator):
                 " This name is incompatible with the generated code",
             )
 
-        if name in {"id", "requestStop"}:
+        if name in {"id", "server", "requestStop"}:
             self.add_error(
                 f"Invalid {stream_or_function} name {name} in service {self._current_service}."
                 " This name is reserved for LotusRPC internal use",

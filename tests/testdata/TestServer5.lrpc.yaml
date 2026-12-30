@@ -79,6 +79,15 @@ services:
         params:
           - {name: p0, type: uint8_t, count: 2}
           - {name: p1, type: string_3, count: 2}
+  # server stream params with names that also exist in the generated service class
+  - name: srv4
+    streams:
+      - name: server_infinite
+        origin: server
+        params:
+          - {name: id, type: uint8_t}
+          - {name: server, type: uint8_t}
+          - {name: writer, type: uint8_t}
 
 enums:
   - name: DoorState

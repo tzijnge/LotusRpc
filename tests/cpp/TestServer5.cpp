@@ -46,11 +46,19 @@ public:
     MOCK_METHOD(void, server_finite_stop, (), (override));
 };
 
+class MockServer5Srv4 : public srv5::srv4_shim
+{
+public:
+    MOCK_METHOD(void, server_infinite, (), (override));
+    MOCK_METHOD(void, server_infinite_stop, (), (override));
+};
+
 using TestServer5Srv0 = testutils::TestServerBase<srv5::Server5, MockServer5Srv0>;
 using TestServer5Srv1 = testutils::TestServerBase<srv5::Server5, MockServer5Srv1>;
 using TestServer5Srv2 = testutils::TestServerBase<srv5::Server5, MockServer5Srv2>;
+using TestServer5Srv4 = testutils::TestServerBase<srv5::Server5, MockServer5Srv4>;
 
-static_assert(std::is_same<srv5::Server5, lrpc::Server<68, srv5::LrpcMeta_service, 256, 256>>::value,
+static_assert(std::is_same<srv5::Server5, lrpc::Server<69, srv5::LrpcMeta_service, 256, 256>>::value,
               "RX and/or TX buffer size are unequal to the definition file");
 
 TEST_F(TestServer5Srv0, client_infinite)
@@ -167,4 +175,10 @@ TEST_F(TestServer5Srv2, decodeF0)
 
     const auto response = receive("03430201");
     EXPECT_EQ("024302", response);
+}
+
+TEST_F(TestServer5Srv4, server_infinite_response)
+{
+    service.server_infinite_response(0x11, 0x22, 0x33);
+    EXPECT_EQ("054500112233", response());
 }

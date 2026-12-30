@@ -17,7 +17,7 @@ def test_no_params() -> None:
     func: LrpcStreamDict = {"name": "test_stream", "id": 42, "origin": "server"}
     expected = """void test_stream_response()
 {
-    server().transmit(id(), 42);
+    this->server().transmit(this->id(), 42);
 }
 """
 
@@ -33,11 +33,11 @@ def test_single_param() -> None:
     }
     expected = """void test_stream_response(uint8_t p0)
 {
-    const auto _lrpc_paramWriter = [&p0](Writer &writer)
+    const auto _lrpc_paramWriter = [&p0](Writer &_lrpc_writer)
     {
-        lrpc::write_unchecked<uint8_t>(writer, p0);
+        lrpc::write_unchecked<uint8_t>(_lrpc_writer, p0);
     };
-    server().transmit(id(), 42, _lrpc_paramWriter);
+    this->server().transmit(this->id(), 42, _lrpc_paramWriter);
 }
 """
 
@@ -53,12 +53,12 @@ def test_two_params() -> None:
     }
     expected = """void test_stream_response(uint8_t p0, bool p1)
 {
-    const auto _lrpc_paramWriter = [&p0, &p1](Writer &writer)
+    const auto _lrpc_paramWriter = [&p0, &p1](Writer &_lrpc_writer)
     {
-        lrpc::write_unchecked<uint8_t>(writer, p0);
-        lrpc::write_unchecked<bool>(writer, p1);
+        lrpc::write_unchecked<uint8_t>(_lrpc_writer, p0);
+        lrpc::write_unchecked<bool>(_lrpc_writer, p1);
     };
-    server().transmit(id(), 42, _lrpc_paramWriter);
+    this->server().transmit(this->id(), 42, _lrpc_paramWriter);
 }
 """
 
@@ -74,11 +74,11 @@ def test_array_param() -> None:
     }
     expected = """void test_stream_response(lrpc::span<const uint8_t> p0)
 {
-    const auto _lrpc_paramWriter = [&p0](Writer &writer)
+    const auto _lrpc_paramWriter = [&p0](Writer &_lrpc_writer)
     {
-        lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(writer, p0, 25);
+        lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(_lrpc_writer, p0, 25);
     };
-    server().transmit(id(), 42, _lrpc_paramWriter);
+    this->server().transmit(this->id(), 42, _lrpc_paramWriter);
 }
 """
 
@@ -94,11 +94,11 @@ def test_string_n_param() -> None:
     }
     expected = """void test_stream_response(lrpc::string_view p0)
 {
-    const auto _lrpc_paramWriter = [&p0](Writer &writer)
+    const auto _lrpc_paramWriter = [&p0](Writer &_lrpc_writer)
     {
-        lrpc::write_unchecked<lrpc::tags::string_n>(writer, p0, 20);
+        lrpc::write_unchecked<lrpc::tags::string_n>(_lrpc_writer, p0, 20);
     };
-    server().transmit(id(), 42, _lrpc_paramWriter);
+    this->server().transmit(this->id(), 42, _lrpc_paramWriter);
 }
 """
 
@@ -114,11 +114,37 @@ def test_array_of_string_n_param() -> None:
     }
     expected = """void test_stream_response(lrpc::span<const lrpc::string_view> p0)
 {
-    const auto _lrpc_paramWriter = [&p0](Writer &writer)
+    const auto _lrpc_paramWriter = [&p0](Writer &_lrpc_writer)
     {
-        lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(writer, p0, 7, 5);
+        lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(_lrpc_writer, p0, 7, 5);
     };
-    server().transmit(id(), 42, _lrpc_paramWriter);
+    this->server().transmit(this->id(), 42, _lrpc_paramWriter);
+}
+"""
+
+    assert_stream(func, expected)
+
+
+def test_params_with_same_name_as_service_members() -> None:
+    func: LrpcStreamDict = {
+        "name": "test_stream",
+        "id": 42,
+        "origin": "server",
+        "params": [
+            {"name": "id", "type": "uint8_t"},
+            {"name": "server", "type": "uint8_t"},
+            {"name": "writer", "type": "uint8_t"},
+        ],
+    }
+    expected = """void test_stream_response(uint8_t id, uint8_t server, uint8_t writer)
+{
+    const auto _lrpc_paramWriter = [&id, &server, &writer](Writer &_lrpc_writer)
+    {
+        lrpc::write_unchecked<uint8_t>(_lrpc_writer, id);
+        lrpc::write_unchecked<uint8_t>(_lrpc_writer, server);
+        lrpc::write_unchecked<uint8_t>(_lrpc_writer, writer);
+    };
+    this->server().transmit(this->id(), 42, _lrpc_paramWriter);
 }
 """
 

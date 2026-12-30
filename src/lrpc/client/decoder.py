@@ -39,7 +39,7 @@ class LrpcDecoder:
 
     def _decode_auto_string(self) -> str:
         s = self._decode_string_from(len(self.encoded) - self.start)
-        self.start += len(s) + 1
+        self.start += len(s.encode("utf-8")) + 1
         return s
 
     def _decode_string_from(self, max_len: int) -> str:

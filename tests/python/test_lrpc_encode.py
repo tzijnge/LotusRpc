@@ -412,3 +412,15 @@ def test_encode_array_of_double() -> None:
 
     with pytest.raises(ValueError, match=re.escape("Length error for v1: expected 2, but got 3")):
         encode_var([0, 123.456, 456.789], var)
+
+
+def test_encode_non_ascii_string() -> None:
+    auto_string = LrpcVar({"name": "v1", "type": "string"})
+    assert lrpc_encode("h\u00e9llo", auto_string, lrpc_def) == b"h\xc3\xa9llo\x00"
+
+    fixed_size_string = LrpcVar({"name": "v1", "type": "string_4"})
+    assert lrpc_encode("\u20ac", fixed_size_string, lrpc_def) == b"\xe2\x82\xac\x00\x00"
+
+    # 2 characters, but 6 bytes
+    with pytest.raises(ValueError, match=re.escape("String length error for v1: max length 4, but got 6")):
+        lrpc_encode("\u20ac\u20ac", fixed_size_string, lrpc_def)

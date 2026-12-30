@@ -1,4 +1,4 @@
-from lrpc.codegen.common import rw_read_params
+from lrpc.codegen.common import rw_read_params, shim_param_name
 from lrpc.codegen.cppfile import CppFile
 from lrpc.core import LrpcStream, LrpcVar
 
@@ -13,14 +13,15 @@ class ClientStreamShimWriter:
             for p in stream.params():
                 self._write_param_readers(p)
 
-            param_list = ", ".join(stream.param_names())
+            param_list = ", ".join([shim_param_name(p) for p in stream.params()])
             self._file.write(f"{stream.name()}({param_list});")
 
     def _write_param_readers(self, param: LrpcVar) -> None:
+        name = shim_param_name(param)
         if param.is_array():
-            self._file.write(f"{param.field_type()} {param.name()};")
+            self._file.write(f"{param.field_type()} {name};")
             assignment = ""
         else:
-            assignment = f"const auto {param.name()} = "
+            assignment = f"const auto {name} = "
 
-        self._file.write(f"{assignment}lrpc::read_unchecked<{param.rw_type()}>({rw_read_params(param)});")
+        self._file.write(f"{assignment}lrpc::read_unchecked<{param.rw_type()}>({rw_read_params(param, name)});")

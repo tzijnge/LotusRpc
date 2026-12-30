@@ -33,8 +33,8 @@ def test_single_param() -> None:
     }
     expected = """void test_func_shim(Reader& reader)
 {
-    const auto a = lrpc::read_unchecked<uint8_t>(reader);
-    test_func(a);
+    const auto _lrpc_p_a = lrpc::read_unchecked<uint8_t>(reader);
+    test_func(_lrpc_p_a);
     server().transmit(id(), 43);
 }
 """
@@ -53,9 +53,9 @@ def test_two_params() -> None:
     }
     expected = """void test_func_shim(Reader& reader)
 {
-    const auto a = lrpc::read_unchecked<uint8_t>(reader);
-    const auto b = lrpc::read_unchecked<uint16_t>(reader);
-    test_func(a, b);
+    const auto _lrpc_p_a = lrpc::read_unchecked<uint8_t>(reader);
+    const auto _lrpc_p_b = lrpc::read_unchecked<uint16_t>(reader);
+    test_func(_lrpc_p_a, _lrpc_p_b);
     server().transmit(id(), 43);
 }
 """
@@ -71,10 +71,10 @@ def test_single_return() -> None:
     }
     expected = """void test_func_shim(Reader& /*reader*/)
 {
-    const auto a = test_func();
-    const auto _lrpc_paramWriter = [&a](Writer &writer)
+    const auto _lrpc_r_a = test_func();
+    const auto _lrpc_paramWriter = [&_lrpc_r_a](Writer &writer)
     {
-        lrpc::write_unchecked<uint8_t>(writer, a);
+        lrpc::write_unchecked<uint8_t>(writer, _lrpc_r_a);
     };
     server().transmit(id(), 43, _lrpc_paramWriter);
 }
@@ -94,11 +94,11 @@ def test_two_returns() -> None:
     }
     expected = """void test_func_shim(Reader& /*reader*/)
 {
-    const auto a_b = test_func();
-    const auto _lrpc_paramWriter = [&a_b](Writer &writer)
+    const auto _lrpc_r_a_b = test_func();
+    const auto _lrpc_paramWriter = [&_lrpc_r_a_b](Writer &writer)
     {
-        lrpc::write_unchecked<uint8_t>(writer, std::get<0>(a_b));
-        lrpc::write_unchecked<uint16_t>(writer, std::get<1>(a_b));
+        lrpc::write_unchecked<uint8_t>(writer, std::get<0>(_lrpc_r_a_b));
+        lrpc::write_unchecked<uint16_t>(writer, std::get<1>(_lrpc_r_a_b));
     };
     server().transmit(id(), 43, _lrpc_paramWriter);
 }
@@ -115,9 +115,9 @@ def test_array_param() -> None:
     }
     expected = """void test_func_shim(Reader& reader)
 {
-    lrpc::array<uint8_t, 2> x;
-    lrpc::read_unchecked<lrpc::tags::array_n<uint8_t>>(reader, x, 2);
-    test_func(x);
+    lrpc::array<uint8_t, 2> _lrpc_p_x;
+    lrpc::read_unchecked<lrpc::tags::array_n<uint8_t>>(reader, _lrpc_p_x, 2);
+    test_func(_lrpc_p_x);
     server().transmit(id(), 43);
 }
 """
@@ -133,8 +133,8 @@ def test_fixed_size_string_param() -> None:
     }
     expected = """void test_func_shim(Reader& reader)
 {
-    const auto x = lrpc::read_unchecked<lrpc::tags::string_n>(reader, 2);
-    test_func(x);
+    const auto _lrpc_p_x = lrpc::read_unchecked<lrpc::tags::string_n>(reader, 2);
+    test_func(_lrpc_p_x);
     server().transmit(id(), 43);
 }
 """
@@ -150,9 +150,9 @@ def test_array_of_fixed_size_string_param() -> None:
     }
     expected = """void test_func_shim(Reader& reader)
 {
-    lrpc::array<lrpc::string_view, 3> x;
-    lrpc::read_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(reader, x, 3, 2);
-    test_func(x);
+    lrpc::array<lrpc::string_view, 3> _lrpc_p_x;
+    lrpc::read_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(reader, _lrpc_p_x, 3, 2);
+    test_func(_lrpc_p_x);
     server().transmit(id(), 43);
 }
 """
@@ -168,10 +168,10 @@ def test_array_return() -> None:
     }
     expected = """void test_func_shim(Reader& /*reader*/)
 {
-    const auto x = test_func();
-    const auto _lrpc_paramWriter = [&x](Writer &writer)
+    const auto _lrpc_r_x = test_func();
+    const auto _lrpc_paramWriter = [&_lrpc_r_x](Writer &writer)
     {
-        lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(writer, x, 2);
+        lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(writer, _lrpc_r_x, 2);
     };
     server().transmit(id(), 43, _lrpc_paramWriter);
 }
@@ -188,10 +188,10 @@ def test_fixed_size_string_return() -> None:
     }
     expected = """void test_func_shim(Reader& /*reader*/)
 {
-    const auto x = test_func();
-    const auto _lrpc_paramWriter = [&x](Writer &writer)
+    const auto _lrpc_r_x = test_func();
+    const auto _lrpc_paramWriter = [&_lrpc_r_x](Writer &writer)
     {
-        lrpc::write_unchecked<lrpc::tags::string_n>(writer, x, 2);
+        lrpc::write_unchecked<lrpc::tags::string_n>(writer, _lrpc_r_x, 2);
     };
     server().transmit(id(), 43, _lrpc_paramWriter);
 }
@@ -208,10 +208,10 @@ def test_array_of_fixed_size_string_return() -> None:
     }
     expected = """void test_func_shim(Reader& /*reader*/)
 {
-    const auto x = test_func();
-    const auto _lrpc_paramWriter = [&x](Writer &writer)
+    const auto _lrpc_r_x = test_func();
+    const auto _lrpc_paramWriter = [&_lrpc_r_x](Writer &writer)
     {
-        lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(writer, x, 3, 2);
+        lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(writer, _lrpc_r_x, 3, 2);
     };
     server().transmit(id(), 43, _lrpc_paramWriter);
 }
@@ -237,17 +237,17 @@ def test_many_params_and_returns() -> None:
     }
     expected = """void test_func_shim(Reader& reader)
 {
-    const auto p0 = lrpc::read_unchecked<uint8_t>(reader);
-    lrpc::array<uint8_t, 2> p1;
-    lrpc::read_unchecked<lrpc::tags::array_n<uint8_t>>(reader, p1, 2);
-    lrpc::array<lrpc::string_view, 3> p2;
-    lrpc::read_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(reader, p2, 3, 10);
-    const auto r0_r1_r2 = test_func(p0, p1, p2);
-    const auto _lrpc_paramWriter = [&r0_r1_r2](Writer &writer)
+    const auto _lrpc_p_p0 = lrpc::read_unchecked<uint8_t>(reader);
+    lrpc::array<uint8_t, 2> _lrpc_p_p1;
+    lrpc::read_unchecked<lrpc::tags::array_n<uint8_t>>(reader, _lrpc_p_p1, 2);
+    lrpc::array<lrpc::string_view, 3> _lrpc_p_p2;
+    lrpc::read_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(reader, _lrpc_p_p2, 3, 10);
+    const auto _lrpc_r_r0_r1_r2 = test_func(_lrpc_p_p0, _lrpc_p_p1, _lrpc_p_p2);
+    const auto _lrpc_paramWriter = [&_lrpc_r_r0_r1_r2](Writer &writer)
     {
-        lrpc::write_unchecked<uint8_t>(writer, std::get<0>(r0_r1_r2));
-        lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(writer, std::get<1>(r0_r1_r2), 4);
-        lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(writer, std::get<2>(r0_r1_r2), 5, 20);
+        lrpc::write_unchecked<uint8_t>(writer, std::get<0>(_lrpc_r_r0_r1_r2));
+        lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(writer, std::get<1>(_lrpc_r_r0_r1_r2), 4);
+        lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(writer, std::get<2>(_lrpc_r_r0_r1_r2), 5, 20);
     };
     server().transmit(id(), 43, _lrpc_paramWriter);
 }
@@ -268,13 +268,50 @@ def test_returns_alias() -> None:
     }
     expected = """void test_func_shim(Reader& /*reader*/)
 {
-    const auto _a_and_b = test_func();
-    const auto _lrpc_paramWriter = [&_a_and_b](Writer &writer)
+    const auto _lrpc_r_a_and_b = test_func();
+    const auto _lrpc_paramWriter = [&_lrpc_r_a_and_b](Writer &writer)
     {
-        lrpc::write_unchecked<uint8_t>(writer, std::get<0>(_a_and_b));
-        lrpc::write_unchecked<uint16_t>(writer, std::get<1>(_a_and_b));
+        lrpc::write_unchecked<uint8_t>(writer, std::get<0>(_lrpc_r_a_and_b));
+        lrpc::write_unchecked<uint16_t>(writer, std::get<1>(_lrpc_r_a_and_b));
     };
     server().transmit(id(), 250, _lrpc_paramWriter);
+}
+"""
+
+    assert_func(func, expected)
+
+
+def test_param_with_same_name_as_function() -> None:
+    func: LrpcFunDict = {
+        "name": "button",
+        "id": 43,
+        "params": [{"name": "button", "type": "uint8_t"}],
+    }
+    expected = """void button_shim(Reader& reader)
+{
+    const auto _lrpc_p_button = lrpc::read_unchecked<uint8_t>(reader);
+    button(_lrpc_p_button);
+    server().transmit(id(), 43);
+}
+"""
+
+    assert_func(func, expected)
+
+
+def test_return_with_same_name_as_function() -> None:
+    func: LrpcFunDict = {
+        "name": "state",
+        "id": 43,
+        "returns": [{"name": "state", "type": "uint8_t"}],
+    }
+    expected = """void state_shim(Reader& /*reader*/)
+{
+    const auto _lrpc_r_state = state();
+    const auto _lrpc_paramWriter = [&_lrpc_r_state](Writer &writer)
+    {
+        lrpc::write_unchecked<uint8_t>(writer, _lrpc_r_state);
+    };
+    server().transmit(id(), 43, _lrpc_paramWriter);
 }
 """
 

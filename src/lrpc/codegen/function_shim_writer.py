@@ -1,4 +1,4 @@
-from lrpc.codegen.common import rw_read_params, rw_write_params
+from lrpc.codegen.common import rw_read_params, rw_write_params, shim_param_name
 from lrpc.codegen.cppfile import CppFile
 from lrpc.core import LrpcFun, LrpcVar
 
@@ -26,24 +26,25 @@ class FunctionShimWriter:
 
     def _write_param_readers(self, function: LrpcFun) -> None:
         for p in function.params():
+            name = shim_param_name(p)
             if p.is_array():
-                self._file.write(f"{p.field_type()} {p.name()};")
+                self._file.write(f"{p.field_type()} {name};")
                 assignment = ""
             else:
-                assignment = f"const auto {p.name()} = "
+                assignment = f"const auto {name} = "
 
-            self._file.write(f"{assignment}lrpc::read_unchecked<{p.rw_type()}>({rw_read_params(p)});")
+            self._file.write(f"{assignment}lrpc::read_unchecked<{p.rw_type()}>({rw_read_params(p, name)});")
 
     @staticmethod
     def _response_var_name(function: LrpcFun) -> str:
         returns_alias = function.returns_alias()
         if returns_alias is not None:
-            return "_" + returns_alias
+            return "_lrpc_r_" + returns_alias
 
-        return "_".join([r.name() for r in function.returns()])
+        return "_lrpc_r_" + "_".join([r.name() for r in function.returns()])
 
     def _write_invocation(self, function: LrpcFun) -> None:
-        param_list = ", ".join(function.param_names())
+        param_list = ", ".join([shim_param_name(p) for p in function.params()])
 
         response = f"const auto {self._response_var_name(function)} = " if len(function.returns()) != 0 else ""
         self._file.write(f"{response}{function.name()}({param_list});")

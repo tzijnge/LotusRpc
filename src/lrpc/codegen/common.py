@@ -20,6 +20,15 @@ def lrpc_var_includes(var: LrpcVar) -> set[tuple[str, bool]]:
     return includes
 
 
+def shim_param_name(var: LrpcVar) -> str:
+    """Name of the local variable that holds a parameter in a shim.
+
+    The prefix makes sure that the local variable does not hide
+    the function to call or any other member of the service class
+    """
+    return f"_lrpc_p_{var.name()}"
+
+
 def rw_read_params(var: LrpcVar, dest: str | None = None) -> str:
     params = ["reader"]
     if var.is_array():

@@ -113,6 +113,7 @@ ignore = [
     "TRY003", # strings in exceptions
     "ANN401", # any type
     "TC006",  # quotes around type in typing.cast
+    "CPY001", # missing copyright notice
 ]
 
 [tool.ruff.lint.per-file-ignores]

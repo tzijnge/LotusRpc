@@ -25,6 +25,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.10"
+          enable-cache: false # don't let cached files from other runs into the release
       - name: Build a binary wheel and a source tarball
         run: uv build
       - name: Store the distribution packages
@@ -33,11 +34,54 @@ jobs:
           name: python-package-distributions
           path: dist/
 
-  release-notes:
-    name: Build and commit release notes
+  # Generating the release notes runs third-party code, so it is kept apart from
+  # the job that is allowed to write to the repository
+  generate-release-notes:
+    name: Build release notes
     if: startsWith(github.ref, 'refs/tags/') # only build release notes on tag pushes
     needs:
       - build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      base-sha: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: main
+      - name: Remember the commit the release notes are based on
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: false # don't let cached files from other runs into the release
+      - name: Install LotusRPC and dev tools
+        # LotusRPC must be installed for towncrier to retrieve the version
+        run: uv sync --locked
+      - name: Build release notes
+        run: uv run --no-sync towncrier build --yes
+      - name: List the used news fragments
+        run: |
+          git add -A changes/
+          git diff --staged --name-only --diff-filter=D -- changes/ > used-fragments.txt
+      - name: Collect release notes artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-notes
+          path: |
+            CHANGES.md
+            used-fragments.txt
+
+  release-notes:
+    name: Commit release notes
+    needs:
+      - generate-release-notes
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -47,33 +91,20 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-          ref: main
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: "3.13"
-      - name: Install LotusRPC and dev tools
-        # LotusRPC must be installed for towncrier to retrieve the version
-        run: uv sync --locked
-      - name: Build release notes
-        run: uv run --no-sync towncrier build --yes
-      - name: Collect release notes artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+          ref: ${{ needs.generate-release-notes.outputs.base-sha }}
+      - name: Download release notes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: release-notes
-          path: CHANGES.md
-      - name: Push release notes
+          path: ${{ runner.temp }}/release-notes
+      - name: Commit and push release notes
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY"
-          git fetch origin main
-          git rebase origin/main
-          git add CHANGES.md changes/
-          git diff --staged --quiet || git commit -m "Release notes"
-          git push origin main
+        run: >-
+          python3 scripts/commit_release_notes.py
+          --notes "$RUNNER_TEMP/release-notes"
+          --token "$GITHUB_TOKEN"
+          --repository "$GITHUB_REPOSITORY"
 
   publish-to-pypi:
     name: Publish LotusRPC 🌼 to PyPI

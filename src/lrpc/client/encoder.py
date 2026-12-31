@@ -34,12 +34,17 @@ def _encode_bytearray(ba: memoryview) -> bytes:
 
 
 def _encode_string(s: str, var: LrpcVar) -> bytes:
-    if var.is_fixed_size_string():
-        if len(s) > var.string_size():
-            raise ValueError(f"String length error for {var.name()}: max length {var.string_size()}, but got {len(s)} ")
-        return struct.pack(f"<{var.string_size()}s", s.encode("utf-8")) + b"\x00"
+    # String size is specified in bytes. A character can take more than one byte
+    encoded = s.encode("utf-8")
 
-    return struct.pack(f"<{len(s)}s", s.encode("utf-8")) + b"\x00"
+    if var.is_fixed_size_string():
+        if len(encoded) > var.string_size():
+            raise ValueError(
+                f"String length error for {var.name()}: max length {var.string_size()}, but got {len(encoded)} ",
+            )
+        return struct.pack(f"<{var.string_size()}s", encoded) + b"\x00"
+
+    return encoded + b"\x00"
 
 
 def _encode_optional(value: LrpcType | None, var: LrpcVar, lrpc_def: LrpcDef) -> bytes:

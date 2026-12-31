@@ -411,3 +411,11 @@ def test_decode_array_of_struct() -> None:
     assert len(decoded) == 2
     assert decoded[0] == {"f0": {"f1": 123, "f0": 4567, "f2": True}}
     assert decoded[1] == {"f0": {"f1": 51, "f0": 8721, "f2": False}}
+
+
+def test_decode_after_non_ascii_auto_string() -> None:
+    decoder = LrpcDecoder(b"h\xc3\xa9llo\x00\x07", lrpc_def)
+
+    assert decoder.lrpc_decode(LrpcVar({"name": "v1", "type": "string"})) == "h\u00e9llo"
+    assert decoder.lrpc_decode(LrpcVar({"name": "v2", "type": "uint8_t"})) == 7
+    assert decoder.remaining() == 0

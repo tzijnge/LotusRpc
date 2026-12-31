@@ -50,7 +50,8 @@ def main() -> None:
     if has_staged_changes():
         git("commit", "-m", "Release notes")
     git("fetch", "origin", "main")
-    git("rebase", "origin/main")
+    # without this flag, notes that were pushed and reverted before are silently skipped
+    git("rebase", "--reapply-cherry-picks", "origin/main")
     git("push", "origin", "HEAD:main")
 
 

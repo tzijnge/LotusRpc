@@ -1,6 +1,6 @@
 from lrpc.codegen.common import rw_read_params, rw_write_params
 from lrpc.codegen.cppfile import CppFile
-from lrpc.codegen.utils import shim_param_name
+from lrpc.codegen.utils import SHIM_PARAM_PREFIX
 from lrpc.core import LrpcFun, LrpcVar
 
 
@@ -27,7 +27,7 @@ class FunctionShimWriter:
 
     def _write_param_readers(self, function: LrpcFun) -> None:
         for p in function.params():
-            name = shim_param_name(p)
+            name = SHIM_PARAM_PREFIX + p.name()
             if p.is_array():
                 self._file.write(f"{p.field_type()} {name};")
                 assignment = ""
@@ -45,7 +45,7 @@ class FunctionShimWriter:
         return "_lrpc_r_" + "_".join([r.name() for r in function.returns()])
 
     def _write_invocation(self, function: LrpcFun) -> None:
-        param_list = ", ".join([shim_param_name(p) for p in function.params()])
+        param_list = ", ".join([SHIM_PARAM_PREFIX + p.name() for p in function.params()])
 
         response = f"const auto {self._response_var_name(function)} = " if len(function.returns()) != 0 else ""
         self._file.write(f"{response}{function.name()}({param_list});")

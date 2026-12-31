@@ -1,6 +1,6 @@
 from lrpc.codegen.common import rw_read_params
 from lrpc.codegen.cppfile import CppFile
-from lrpc.codegen.utils import shim_param_name
+from lrpc.codegen.utils import SHIM_PARAM_PREFIX
 from lrpc.core import LrpcStream, LrpcVar
 
 
@@ -14,11 +14,11 @@ class ClientStreamShimWriter:
             for p in stream.params():
                 self._write_param_readers(p)
 
-            param_list = ", ".join([shim_param_name(p) for p in stream.params()])
+            param_list = ", ".join([SHIM_PARAM_PREFIX + p.name() for p in stream.params()])
             self._file.write(f"{stream.name()}({param_list});")
 
     def _write_param_readers(self, param: LrpcVar) -> None:
-        name = shim_param_name(param)
+        name = SHIM_PARAM_PREFIX + param.name()
         if param.is_array():
             self._file.write(f"{param.field_type()} {name};")
             assignment = ""

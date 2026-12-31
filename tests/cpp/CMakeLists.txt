@@ -134,6 +134,7 @@ generate_lrpc(Server2 NO_CORE)
 generate_lrpc(Server3 NO_CORE)
 generate_lrpc(Server4 NO_CORE)
 generate_lrpc(Server5 NO_CORE)
+generate_lrpc(Server6 NO_CORE)
 generate_lrpc(RetrieveDefinition NO_CORE)
 
 set_directory_properties(PROPERTIES ADDITIONAL_CLEAN_FILES ${CMAKE_CURRENT_SOURCE_DIR}/generated)
@@ -146,6 +147,7 @@ add_executable(UnitTests
                 TestServer3.cpp                 ${CMAKE_CURRENT_SOURCE_DIR}/generated/Server3/Server3.hpp
                 TestServer4.cpp                 ${CMAKE_CURRENT_SOURCE_DIR}/generated/Server4/Server4.hpp
                 TestServer5.cpp                 ${CMAKE_CURRENT_SOURCE_DIR}/generated/Server5/Server5.hpp
+                TestServer6.cpp                 ${CMAKE_CURRENT_SOURCE_DIR}/generated/Server6/Server6.hpp
                 TestRetrieveDefinition.cpp      ${CMAKE_CURRENT_SOURCE_DIR}/generated/RetrieveDefinition/RetrieveDefinition.hpp
                 TestServerErrors.cpp
                 TestForwarder.cpp)

@@ -33,8 +33,8 @@ def test_single_param() -> None:
     }
     expected = """void test_stream_shim(Reader& reader)
 {
-    const auto p0 = lrpc::read_unchecked<uint8_t>(reader);
-    test_stream(p0);
+    const auto _lrpc_p_p0 = lrpc::read_unchecked<uint8_t>(reader);
+    test_stream(_lrpc_p_p0);
 }
 """
 
@@ -50,9 +50,9 @@ def test_two_params() -> None:
     }
     expected = """void test_stream_shim(Reader& reader)
 {
-    const auto p0 = lrpc::read_unchecked<uint8_t>(reader);
-    const auto p1 = lrpc::read_unchecked<bool>(reader);
-    test_stream(p0, p1);
+    const auto _lrpc_p_p0 = lrpc::read_unchecked<uint8_t>(reader);
+    const auto _lrpc_p_p1 = lrpc::read_unchecked<bool>(reader);
+    test_stream(_lrpc_p_p0, _lrpc_p_p1);
 }
 """
 
@@ -68,9 +68,9 @@ def test_array_param() -> None:
     }
     expected = """void test_stream_shim(Reader& reader)
 {
-    lrpc::array<uint8_t, 25> p0;
-    lrpc::read_unchecked<lrpc::tags::array_n<uint8_t>>(reader, p0, 25);
-    test_stream(p0);
+    lrpc::array<uint8_t, 25> _lrpc_p_p0;
+    lrpc::read_unchecked<lrpc::tags::array_n<uint8_t>>(reader, _lrpc_p_p0, 25);
+    test_stream(_lrpc_p_p0);
 }
 """
 
@@ -86,8 +86,8 @@ def test_string_n_param() -> None:
     }
     expected = """void test_stream_shim(Reader& reader)
 {
-    const auto p0 = lrpc::read_unchecked<lrpc::tags::string_n>(reader, 20);
-    test_stream(p0);
+    const auto _lrpc_p_p0 = lrpc::read_unchecked<lrpc::tags::string_n>(reader, 20);
+    test_stream(_lrpc_p_p0);
 }
 """
 
@@ -103,9 +103,26 @@ def test_array_of_string_n_param() -> None:
     }
     expected = """void test_stream_shim(Reader& reader)
 {
-    lrpc::array<lrpc::string_view, 7> p0;
-    lrpc::read_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(reader, p0, 7, 5);
-    test_stream(p0);
+    lrpc::array<lrpc::string_view, 7> _lrpc_p_p0;
+    lrpc::read_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(reader, _lrpc_p_p0, 7, 5);
+    test_stream(_lrpc_p_p0);
+}
+"""
+
+    assert_stream(func, expected)
+
+
+def test_param_with_same_name_as_stream() -> None:
+    func: LrpcStreamDict = {
+        "name": "sample",
+        "id": 42,
+        "origin": "client",
+        "params": [{"name": "sample", "type": "uint8_t"}],
+    }
+    expected = """void sample_shim(Reader& reader)
+{
+    const auto _lrpc_p_sample = lrpc::read_unchecked<uint8_t>(reader);
+    sample(_lrpc_p_sample);
 }
 """
 

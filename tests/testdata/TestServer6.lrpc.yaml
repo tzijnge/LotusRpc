@@ -1,0 +1,31 @@
+name: Server6
+settings:
+  namespace: srv6
+services:
+  # params and returns with names that also exist in the generated service class
+  - name: srv0
+    functions:
+      - name: state
+        returns:
+          - {name: state, type: uint8_t}
+      - name: button
+        params:
+          - {name: button, type: uint8_t}
+      - name: values
+        params:
+          - {name: values, type: uint8_t, count: 2}
+      - name: a_b
+        returns:
+          - {name: a, type: uint8_t}
+          - {name: b, type: uint8_t}
+      - name: members
+        params:
+          - {name: id, type: uint8_t}
+          - {name: reader, type: uint8_t}
+        returns:
+          - {name: server, type: uint8_t}
+    streams:
+      - name: sample
+        origin: client
+        params:
+          - {name: sample, type: uint8_t}

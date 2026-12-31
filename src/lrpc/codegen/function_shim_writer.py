@@ -54,7 +54,7 @@ class FunctionShimWriter:
         if function.number_returns() == 0:
             return
 
-        with self._file.block(f"const auto _lrpc_paramWriter = [&{response}](Writer &writer)", ";"):
+        with self._file.block(f"const auto _lrpc_paramWriter = [&{response}](Writer &_lrpc_writer)", ";"):
             returns = function.returns()
             for i, r in enumerate(returns):
                 value = response if len(returns) == 1 else f"std::get<{i}>({response})"

@@ -29,9 +29,9 @@ def test_encoder_single_field_intrinsic() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<test_struct>(etl::byte_stream_writer& writer, const test_struct& value)
+inline void write_unchecked<test_struct>(etl::byte_stream_writer& _lrpc_writer, const test_struct& value)
 {
-    lrpc::write_unchecked<uint8_t>(writer, value.f1);
+    lrpc::write_unchecked<uint8_t>(_lrpc_writer, value.f1);
 }
 """
 
@@ -46,9 +46,9 @@ def test_encoder_single_field_auto_string() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<test_struct>(etl::byte_stream_writer& writer, const test_struct& value)
+inline void write_unchecked<test_struct>(etl::byte_stream_writer& _lrpc_writer, const test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::tags::string_auto>(writer, value.f1);
+    lrpc::write_unchecked<lrpc::tags::string_auto>(_lrpc_writer, value.f1);
 }
 """
 
@@ -63,9 +63,9 @@ def test_encoder_single_field_fixed_size_string() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<test_struct>(etl::byte_stream_writer& writer, const test_struct& value)
+inline void write_unchecked<test_struct>(etl::byte_stream_writer& _lrpc_writer, const test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::tags::string_n>(writer, value.f1, 2);
+    lrpc::write_unchecked<lrpc::tags::string_n>(_lrpc_writer, value.f1, 2);
 }
 """
 
@@ -80,9 +80,9 @@ def test_encoder_single_field_array() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<test_struct>(etl::byte_stream_writer& writer, const test_struct& value)
+inline void write_unchecked<test_struct>(etl::byte_stream_writer& _lrpc_writer, const test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(writer, value.f1, 2);
+    lrpc::write_unchecked<lrpc::tags::array_n<uint8_t>>(_lrpc_writer, value.f1, 2);
 }
 """
 
@@ -97,9 +97,9 @@ def test_encoder_single_field_array_of_fixed_size_string() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<test_struct>(etl::byte_stream_writer& writer, const test_struct& value)
+inline void write_unchecked<test_struct>(etl::byte_stream_writer& _lrpc_writer, const test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(writer, value.f1, 2, 3);
+    lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(_lrpc_writer, value.f1, 2, 3);
 }
 """
 
@@ -114,9 +114,9 @@ def test_encoder_single_field_custom_no_namespace() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<test_struct>(etl::byte_stream_writer& writer, const test_struct& value)
+inline void write_unchecked<test_struct>(etl::byte_stream_writer& _lrpc_writer, const test_struct& value)
 {
-    lrpc::write_unchecked<MyType>(writer, value.f1);
+    lrpc::write_unchecked<MyType>(_lrpc_writer, value.f1);
 }
 """
 
@@ -131,9 +131,9 @@ def test_encoder_single_field_custom_in_namespace() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& writer, const ns1::test_struct& value)
+inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& _lrpc_writer, const ns1::test_struct& value)
 {
-    lrpc::write_unchecked<ns1::MyType>(writer, value.f1);
+    lrpc::write_unchecked<ns1::MyType>(_lrpc_writer, value.f1);
 }
 """
 
@@ -148,9 +148,9 @@ def test_encoder_single_field_array_of_custom_in_namespace() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& writer, const ns1::test_struct& value)
+inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& _lrpc_writer, const ns1::test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::tags::array_n<ns1::MyType>>(writer, value.f1, 2);
+    lrpc::write_unchecked<lrpc::tags::array_n<ns1::MyType>>(_lrpc_writer, value.f1, 2);
 }
 """
 
@@ -165,9 +165,9 @@ def test_encoder_single_field_optional_of_custom_no_namespace() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<test_struct>(etl::byte_stream_writer& writer, const test_struct& value)
+inline void write_unchecked<test_struct>(etl::byte_stream_writer& _lrpc_writer, const test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::optional<MyType>>(writer, value.f1);
+    lrpc::write_unchecked<lrpc::optional<MyType>>(_lrpc_writer, value.f1);
 }
 """
 
@@ -182,9 +182,9 @@ def test_encoder_single_field_optional_of_custom_in_namespace() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& writer, const ns1::test_struct& value)
+inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& _lrpc_writer, const ns1::test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::optional<ns1::MyType>>(writer, value.f1);
+    lrpc::write_unchecked<lrpc::optional<ns1::MyType>>(_lrpc_writer, value.f1);
 }
 """
 
@@ -201,11 +201,11 @@ def test_encoder_three_fields() -> None:
         ],
     }
     expected = """template<>
-inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& writer, const ns1::test_struct& value)
+inline void write_unchecked<ns1::test_struct>(etl::byte_stream_writer& _lrpc_writer, const ns1::test_struct& value)
 {
-    lrpc::write_unchecked<lrpc::optional<ns1::MyType>>(writer, value.f1);
-    lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(writer, value.f2, 3, 2);
-    lrpc::write_unchecked<bool>(writer, value.f3);
+    lrpc::write_unchecked<lrpc::optional<ns1::MyType>>(_lrpc_writer, value.f1);
+    lrpc::write_unchecked<lrpc::tags::array_n<lrpc::tags::string_n>>(_lrpc_writer, value.f2, 3, 2);
+    lrpc::write_unchecked<bool>(_lrpc_writer, value.f3);
 }
 """
 

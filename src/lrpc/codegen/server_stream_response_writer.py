@@ -25,7 +25,7 @@ class ServerStreamResponseWriter:
 
     @staticmethod
     def _write_params(var: LrpcVar) -> str:
-        return rw_write_params(var, var.name(), "_lrpc_writer")
+        return rw_write_params(var, var.name())
 
     @staticmethod
     def _response_params(params: list[LrpcVar]) -> str:

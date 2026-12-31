@@ -13,7 +13,7 @@ class StructCodecWriter:
         name = self._name()
         self._file("template<>")
         with self._file.block(
-            f"inline void write_unchecked<{name}>(etl::byte_stream_writer& writer, const {name}& value)",
+            f"inline void write_unchecked<{name}>(etl::byte_stream_writer& _lrpc_writer, const {name}& value)",
         ):
             for f in self._descriptor.fields():
                 t = f.rw_type(self._namespace)

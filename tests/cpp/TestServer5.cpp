@@ -49,6 +49,7 @@ public:
 class MockServer5Srv4 : public srv5::srv4_shim
 {
 public:
+    MOCK_METHOD(uint8_t, get_value, (), (override));
     MOCK_METHOD(void, server_infinite, (), (override));
     MOCK_METHOD(void, server_infinite_stop, (), (override));
 };
@@ -175,6 +176,12 @@ TEST_F(TestServer5Srv2, decodeF0)
 
     const auto response = receive("03430201");
     EXPECT_EQ("024302", response);
+}
+
+TEST_F(TestServer5Srv4, returnNamedWriter)
+{
+    EXPECT_CALL(service, get_value()).WillOnce(::testing::Return(uint8_t{0x7F}));
+    EXPECT_EQ("0345017F", receive("024501"));
 }
 
 TEST_F(TestServer5Srv4, server_infinite_response)

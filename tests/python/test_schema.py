@@ -455,6 +455,26 @@ services:
     )
 
 
+def test_invalid_function_name_server(caplog: pytest.LogCaptureFixture) -> None:
+    rpc_def = """name: test
+services:
+  - name: s0
+    functions:
+      - { name: "server" }
+"""
+
+    caplog.set_level(logging.ERROR)
+    with pytest.raises(LrpcDefinitionError, match=re.escape("Errors detected in LRPC definition")):
+        load_lrpc_def(rpc_def)
+
+    assert_log_entries(
+        [
+            "Invalid function name server in service s0. This name is reserved for LotusRPC internal use",
+        ],
+        caplog.text,
+    )
+
+
 def test_invalid_function_name_request_stop(caplog: pytest.LogCaptureFixture) -> None:
     rpc_def = """name: test
 services:
@@ -510,6 +530,26 @@ services:
     assert_log_entries(
         [
             "Invalid stream name id in service s0. This name is reserved for LotusRPC internal use",
+        ],
+        caplog.text,
+    )
+
+
+def test_invalid_stream_name_server(caplog: pytest.LogCaptureFixture) -> None:
+    rpc_def = """name: test
+services:
+  - name: s0
+    streams:
+      - { name: "server", origin: server }
+"""
+
+    caplog.set_level(logging.ERROR)
+    with pytest.raises(LrpcDefinitionError, match=re.escape("Errors detected in LRPC definition")):
+        load_lrpc_def(rpc_def)
+
+    assert_log_entries(
+        [
+            "Invalid stream name server in service s0. This name is reserved for LotusRPC internal use",
         ],
         caplog.text,
     )

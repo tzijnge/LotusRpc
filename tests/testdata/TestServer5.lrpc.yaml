@@ -79,6 +79,21 @@ services:
         params:
           - {name: p0, type: uint8_t, count: 2}
           - {name: p1, type: string_3, count: 2}
+  # Names that also occur in the generated service class and response lambdas
+  - name: srv4
+    functions:
+      - name: get_value
+        id: 1
+        returns:
+          - {name: writer, type: uint8_t}
+    streams:
+      - name: server_infinite
+        id: 0
+        origin: server
+        params:
+          - {name: id, type: uint8_t}
+          - {name: server, type: uint8_t}
+          - {name: writer, type: uint8_t}
 
 enums:
   - name: DoorState

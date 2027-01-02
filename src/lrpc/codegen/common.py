@@ -31,7 +31,7 @@ def rw_read_params(var: LrpcVar, dest: str | None = None) -> str:
 
 
 def rw_write_params(var: LrpcVar, value: str) -> str:
-    params = ["writer", value]
+    params = ["_lrpc_writer", value]
     if var.is_array():
         params.append(f"{var.array_size()}")
     if var.is_fixed_size_string():

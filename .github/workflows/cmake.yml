@@ -131,7 +131,7 @@ jobs:
           persist-credentials: false
 
       - name: SonarQube Install
-        uses: SonarSource/sonarqube-scan-action/install-build-wrapper@d209202bc7d53ff1cc128f7f907dac145c9d6ae9
+        uses: SonarSource/sonarqube-scan-action/install-build-wrapper@df8fcbf68e4d0aa897a60b23717c13dec6bfe079
 
       - name: Install LLVM tools
         run: |

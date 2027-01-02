@@ -308,9 +308,9 @@ class LrpcClient:
         encoded = struct.pack("<B", service.id())
         encoded += struct.pack("<B", function_or_stream.id())
 
-        for param_name, param_value in kwargs.items():
-            param = function_or_stream.param(param_name)
-            encoded += lrpc_encode(param_value, param, self._lrpc_def)
+        # The server expects params in definition order, regardless of the order of kwargs
+        for param in function_or_stream.params():
+            encoded += lrpc_encode(kwargs[param.name()], param, self._lrpc_def)
 
         return encoded
 
